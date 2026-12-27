@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Faculty Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Faculty Directory</h2>
+    <p>Manage academic staff appointments and department assignments.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Name &amp; Email</th>
+            <th>Title</th>
+            <th>Department</th>
+            <th>Office</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+            <tr>
+              <td class="tabular"><strong>{{ m.employee_number }}</strong></td>
+              <td><strong>{{ m.user.full_name }}</strong><br /><span style="font-size:12px; color:var(--nu-text-muted);">{{ m.user.email }}</span></td>
+              <td>{{ m.title }}</td>
+              <td><span class="badge badge-neutral">{{ m.department.code }}</span> {{ m.department.name }}</td>
+              <td>{{ m.office }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Add Faculty Member</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>University Email</label>
+          <input type="email" name="email" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Initial Password</label>
+          <input type="text" name="password" class="form-control" value="faculty123" required />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <select name="department_id" class="form-control" required>
+            {% for d in departments %}
+              <option value="{{ d.id }}">{{ d.code }} — {{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Academic Title</label>
+          <input type="text" name="title" class="form-control" value="Assistant Professor" />
+        </div>
+        <div class="form-group">
+          <label>Office</label>
+          <input type="text" name="office" class="form-control" value="Turing Hall 210" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Faculty Account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

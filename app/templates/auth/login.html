@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Northbridge University Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/university.css') }}" />
+</head>
+<body class="login-page">
+  <header class="login-masthead">
+    <div class="login-masthead-brand">
+      <div class="crest-mark">NU</div>
+      <div>
+        <h1>Northbridge University</h1>
+        <span>Academic Information &amp; Student Services System</span>
+      </div>
+    </div>
+    <span style="font-size:12.5px; color:#d7e0ea;">Term: {{ config.CURRENT_SEMESTER }}</span>
+  </header>
+
+  <main class="login-container">
+    <div class="login-box">
+      <h2>Portal Sign In</h2>
+      <p class="subtitle">Enter your institutional email and password to access your academic workspace.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+          <label for="loginEmail">University Email</label>
+          <input id="loginEmail" name="email" type="email" class="form-control" placeholder="name@northbridge.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" class="form-control" placeholder="Enter your password" required />
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; font-size:13px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" name="remember" /> Keep me signed in
+          </label>
+          <span style="color:var(--nu-text-muted);">Registrar Helpdesk: ext. 4100</span>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Sign In to Portal</button>
+      </form>
+
+      <div class="demo-accounts">
+        <p>Quick Sandbox Credentials</p>
+        <div class="demo-btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemoLogin('liam.chen@northbridge.edu', 'student123')">Student</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemoLogin('alan.mercer@northbridge.edu', 'faculty123')">Faculty</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemoLogin('registrar@northbridge.edu', 'admin123')">Registrar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/portal.js') }}"></script>
+</body>
+</html>

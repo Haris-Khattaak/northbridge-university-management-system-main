@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Assigned Courses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Assigned Courses</h2>
+    <p>Select a course to manage student grades or mark daily attendance.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Credits</th>
+          <th>Schedule</th>
+          <th>Room</th>
+          <th>Enrollment</th>
+          <th>Manage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr>
+            <td><strong>{{ c.code }}</strong></td>
+            <td>{{ c.title }}</td>
+            <td class="tabular">{{ c.credits }}</td>
+            <td>{{ c.schedule }}</td>
+            <td>{{ c.room }}</td>
+            <td class="tabular">{{ c.enrolled_count }} / {{ c.capacity }}</td>
+            <td>
+              <a href="{{ url_for('faculty.gradebook', course_id=c.id) }}" class="btn btn-primary btn-sm">Gradebook</a>
+              <a href="{{ url_for('faculty.attendance', course_id=c.id) }}" class="btn btn-secondary btn-sm">Attendance</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--nu-text-muted);">No assigned courses found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

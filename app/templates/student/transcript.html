@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Official Academic Transcript{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <h2>Official Academic Transcript</h2>
+    <p>Unofficial student copy generated directly from the Registrar ledger.</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="{{ url_for('student.grades') }}" class="btn btn-secondary">Back to Grades</a>
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="official-doc">
+  <div class="official-doc-header">
+    <div>
+      <h2>NORTHBRIDGE UNIVERSITY</h2>
+      <p style="margin:4px 0 0; color:var(--nu-text-muted); font-size:13px;">Office of the University Registrar &bull; Academic Transcript</p>
+    </div>
+    <div style="text-align:right; font-size:12.5px;">
+      <strong>Issued:</strong> {{ generated_on }}<br />
+      <strong>Status:</strong> {{ student.status }}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px; font-size:13.5px;">
+    <div>
+      <strong>Student Name:</strong> {{ current_user.full_name }}<br />
+      <strong>Student ID:</strong> <span class="tabular">{{ student.student_number }}</span><br />
+      <strong>Email:</strong> {{ current_user.email }}
+    </div>
+    <div>
+      <strong>Department:</strong> {{ student.department.name }}<br />
+      <strong>Degree Program:</strong> {{ student.program }}<br />
+      <strong>Academic Year:</strong> Year {{ student.academic_year }}
+    </div>
+  </div>
+
+  <table class="data-table" style="border:1px solid var(--nu-border);">
+    <thead>
+      <tr>
+        <th>Term</th>
+        <th>Course</th>
+        <th>Title</th>
+        <th>Credits</th>
+        <th>Grade</th>
+        <th>Points</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for enr in enrollments %}
+        <tr>
+          <td>{{ enr.course.semester }}</td>
+          <td><strong>{{ enr.course.code }}</strong></td>
+          <td>{{ enr.course.title }}</td>
+          <td class="tabular">{{ enr.course.credits }}</td>
+          <td>{{ enr.letter_grade or "IP" }}</td>
+          <td class="tabular">{{ "%.2f"|format(enr.grade_points) if enr.grade_points is not none else "—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:22px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--nu-border); padding-top:14px;">
+    <span style="font-size:12.5px; color:var(--nu-text-muted);">IP = In Progress &bull; Scale: A = 4.00</span>
+    <strong style="font-size:15px; color:var(--nu-navy);">Cumulative GPA: <span class="tabular">{{ "%.2f"|format(student.calculate_gpa()) }}</span></strong>
+  </div>
+</div>
+{% endblock %}

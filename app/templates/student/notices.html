@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Campus Notices{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Campus Notices &amp; Bulletins</h2>
+    <p>Official announcements from the Registrar, Bursar, and Academic Departments.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% for n in notices %}
+      <div class="notice-item">
+        <div class="notice-meta">
+          <span class="badge badge-info">{{ n.category }}</span>
+          <span>Posted by {{ n.author.full_name }}</span>
+          <span>&bull;</span>
+          <span>{{ n.created_at.strftime("%b %d, %Y") }}</span>
+        </div>
+        <h4>{{ n.title }}</h4>
+        <p>{{ n.body }}</p>
+      </div>
+    {% else %}
+      <p style="color:var(--nu-text-muted); margin:0;">No notices available.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

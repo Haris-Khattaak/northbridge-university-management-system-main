@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Faculty Announcements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Course &amp; Student Announcements</h2>
+    <p>Publish academic updates visible to students in the portal.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3>Recent Notices</h3></div>
+    <div class="card-body">
+      {% for n in notices %}
+        <div class="notice-item">
+          <div class="notice-meta">
+            <span class="badge badge-info">{{ n.category }}</span>
+            <span>{{ n.author.full_name }}</span>
+            <span>&bull;</span>
+            <span>{{ n.created_at.strftime("%b %d, %Y") }}</span>
+          </div>
+          <h4>{{ n.title }}</h4>
+          <p>{{ n.body }}</p>
+        </div>
+      {% else %}
+        <p style="color:var(--nu-text-muted);">No notices published yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Publish Notice</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" name="title" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="form-control">
+            <option value="Academic">Academic</option>
+            <option value="Exam">Exam</option>
+            <option value="Campus">Campus</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea name="body" rows="4" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Publish to Students</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

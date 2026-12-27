@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: northbridge-ums-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-northbridge_ums}
+      POSTGRES_USER: ${POSTGRES_USER:-ums_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ums_secure_pass_2026}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ums_admin} -d ${POSTGRES_DB:-northbridge_ums}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ums_network
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: northbridge-ums-web
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-long-random-secret-in-production}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ums_admin}:${POSTGRES_PASSWORD:-ums_secure_pass_2026}@db:5432/${POSTGRES_DB:-northbridge_ums}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks:
+      - ums_network
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  ums_network:
+    driver: bridge

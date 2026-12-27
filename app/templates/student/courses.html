@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Course Registration{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Course Registration &amp; Catalog</h2>
+    <p>Add or drop Fall 2026 courses. Current load: <strong class="tabular">{{ student.active_credits() }} / {{ config.MAX_CREDITS_PER_SEMESTER }} credits</strong>.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:14px 18px;">
+    <form method="GET" class="inline-filter">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search by code or title..." />
+      <select name="department" class="form-control">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}" {{ 'selected' if selected_dept == d.id }}>{{ d.code }} — {{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if search_query or selected_dept %}
+        <a href="{{ url_for('student.courses') }}" class="btn btn-secondary">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code &amp; Title</th>
+          <th>Department</th>
+          <th>Instructor</th>
+          <th>Schedule</th>
+          <th>Cr</th>
+          <th>Seats</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          {% set enr = my_enrollments.get(c.id) %}
+          <tr>
+            <td>
+              <strong>{{ c.code }}</strong> — {{ c.title }}<br />
+              <span style="color:var(--nu-text-muted); font-size:12px;">{{ c.description }}</span>
+            </td>
+            <td><span class="badge badge-neutral">{{ c.department.code }}</span></td>
+            <td>{{ c.instructor.user.full_name if c.instructor else "TBA" }}</td>
+            <td>
+              {{ c.schedule }}<br />
+              <span style="color:var(--nu-text-muted); font-size:12px;">{{ c.room }}</span>
+            </td>
+            <td class="tabular">{{ c.credits }}</td>
+            <td class="tabular">{{ c.enrolled_count }} / {{ c.capacity }}</td>
+            <td>
+              {% if enr and enr.status == 'Enrolled' %}
+                <form method="POST" action="{{ url_for('student.drop_course', enrollment_id=enr.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-danger btn-sm">Drop</button>
+                </form>
+              {% elif not c.is_open %}
+                <span class="badge badge-neutral">Closed</span>
+              {% elif c.seats_remaining == 0 %}
+                <span class="badge badge-warning">Full</span>
+              {% else %}
+                <form method="POST" action="{{ url_for('student.enroll_course', course_id=c.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-primary btn-sm">Enroll</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--nu-text-muted);">No matching courses found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

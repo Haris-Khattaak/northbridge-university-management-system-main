@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Grades &amp; Transcript{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Academic Grades</h2>
+    <p>Cumulative GPA: <strong class="tabular">{{ "%.2f"|format(student.calculate_gpa()) }}</strong> &bull; Term: {{ config.CURRENT_SEMESTER }}</p>
+  </div>
+  <a href="{{ url_for('student.transcript') }}" class="btn btn-primary">View Printable Transcript</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>Credits</th>
+          <th>Midterm (40%)</th>
+          <th>Final (60%)</th>
+          <th>Total Score</th>
+          <th>Letter Grade</th>
+          <th>Grade Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enr in enrollments %}
+          <tr>
+            <td><strong>{{ enr.course.code }}</strong></td>
+            <td>{{ enr.course.title }}</td>
+            <td class="tabular">{{ enr.course.credits }}</td>
+            <td class="tabular">{{ enr.midterm_score if enr.midterm_score is not none else "—" }}</td>
+            <td class="tabular">{{ enr.final_score if enr.final_score is not none else "—" }}</td>
+            <td class="tabular">{{ enr.total_score if enr.total_score is not none else "—" }}</td>
+            <td>
+              {% if enr.letter_grade %}
+                <span class="badge {{ 'badge-danger' if enr.letter_grade == 'F' else 'badge-info' }}">{{ enr.letter_grade }}</span>
+              {% else %}
+                <span class="badge badge-neutral">Pending</span>
+              {% endif %}
+            </td>
+            <td class="tabular">{{ "%.1f"|format(enr.grade_points) if enr.grade_points is not none else "—" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--nu-text-muted);">No graded or active enrollments.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

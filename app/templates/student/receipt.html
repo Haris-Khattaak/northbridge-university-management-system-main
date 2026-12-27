@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Payment Receipt {{ payment.receipt_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+  <div>
+    <h2>Official Bursar Receipt</h2>
+    <p>Receipt <strong class="tabular">{{ payment.receipt_number }}</strong></p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="{{ url_for('student.fees') }}" class="btn btn-secondary">Back to Billing</a>
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+  </div>
+</div>
+
+<div class="official-doc">
+  <div class="official-doc-header">
+    <div>
+      <h2>NORTHBRIDGE UNIVERSITY</h2>
+      <p style="margin:4px 0 0; color:var(--nu-text-muted); font-size:13px;">Office of the Bursar &bull; Student Accounts</p>
+    </div>
+    <div style="text-align:right; font-size:13px;">
+      <strong>Receipt #:</strong> <span class="tabular">{{ payment.receipt_number }}</span><br />
+      <strong>Date:</strong> {{ payment.paid_at.strftime("%B %d, %Y") }}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:24px;">
+    <div>
+      <strong>Received From:</strong><br />
+      {{ current_user.full_name }}<br />
+      Student ID: <span class="tabular">{{ student.student_number }}</span><br />
+      {{ student.program }}
+    </div>
+    <div>
+      <strong>Payment Details:</strong><br />
+      Invoice #: <span class="tabular">{{ payment.invoice.invoice_number }}</span><br />
+      Method: {{ payment.method }}<br />
+      Reference: <span class="tabular">{{ payment.reference }}</span>
+    </div>
+  </div>
+
+  <table class="data-table" style="border:1px solid var(--nu-border);">
+    <thead>
+      <tr>
+        <th>Fee Category</th>
+        <th>Description</th>
+        <th style="text-align:right;">Amount Paid</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ payment.invoice.category }}</td>
+        <td>{{ payment.invoice.description }}</td>
+        <td style="text-align:right;" class="tabular"><strong>${{ "{:,.2f}".format(payment.amount) }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:24px; display:flex; justify-content:space-between; font-size:13px; color:var(--nu-text-muted);">
+    <span>Remaining Invoice Balance: <strong class="tabular">${{ "{:,.2f}".format(payment.invoice.balance_due) }}</strong></span>
+    <span>Status: <strong>{{ payment.invoice.status }}</strong></span>
+  </div>
+</div>
+{% endblock %}

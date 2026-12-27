@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Students Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Students Directory</h2>
+    <p>Admit new students, search academic records, and manage enrollment status.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-body" style="padding:14px 18px;">
+        <form method="GET" class="inline-filter">
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search name, ID, or email..." />
+          <button type="submit" class="btn btn-primary">Search</button>
+          {% if search_query %}<a href="{{ url_for('admin.students') }}" class="btn btn-secondary">Clear</a>{% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name &amp; Email</th>
+              <th>Program</th>
+              <th>GPA</th>
+              <th>Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td class="tabular"><strong>{{ s.student_number }}</strong></td>
+                <td>
+                  <strong>{{ s.user.full_name }}</strong><br />
+                  <span style="font-size:12px; color:var(--nu-text-muted);">{{ s.user.email }}</span>
+                </td>
+                <td>{{ s.program }}<br /><span style="font-size:12px; color:var(--nu-text-muted);">Year {{ s.academic_year }} &bull; {{ s.department.code }}</span></td>
+                <td class="tabular">{{ "%.2f"|format(s.calculate_gpa()) }}</td>
+                <td class="tabular">${{ "{:,.2f}".format(s.total_balance_due()) }}</td>
+                <td>
+                  <form method="POST" style="display:flex; gap:4px; align-items:center;">
+                    <input type="hidden" name="action" value="status" />
+                    <input type="hidden" name="student_id" value="{{ s.id }}" />
+                    <select name="status" class="form-control" style="padding:4px 6px; font-size:12px;" onchange="this.form.submit()">
+                      <option value="Active" {{ 'selected' if s.status == 'Active' }}>Active</option>
+                      <option value="On Leave" {{ 'selected' if s.status == 'On Leave' }}>On Leave</option>
+                      <option value="Graduated" {{ 'selected' if s.status == 'Graduated' }}>Graduated</option>
+                    </select>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" style="text-align:center; padding:24px; color:var(--nu-text-muted);">No students found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Admit New Student</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <input type="hidden" name="action" value="create" />
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>University Email</label>
+          <input type="email" name="email" class="form-control" placeholder="name@northbridge.edu" required />
+        </div>
+        <div class="form-group">
+          <label>Initial Password</label>
+          <input type="text" name="password" class="form-control" value="student123" required />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <select name="department_id" class="form-control" required>
+            {% for d in departments %}
+              <option value="{{ d.id }}">{{ d.code }} — {{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Degree Program</label>
+          <input type="text" name="program" class="form-control" value="B.S. Computer Science" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" name="academic_year" min="1" max="5" value="1" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Initial Tuition ($)</label>
+            <input type="number" step="0.01" min="0" name="initial_tuition" value="4500.00" class="form-control" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Admit &amp; Generate ID</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

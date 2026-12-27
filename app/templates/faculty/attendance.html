@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Attendance — {{ course.code }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Attendance: {{ course.code }} — {{ course.title }}</h2>
+    <p>Select a session date to record or update student attendance.</p>
+  </div>
+  <a href="{{ url_for('faculty.courses') }}" class="btn btn-secondary">Back to Courses</a>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding:14px 18px;">
+    <form method="GET" class="inline-filter">
+      <label style="font-weight:600; font-size:13px;">Session Date:</label>
+      <input type="date" name="session_date" value="{{ session_date }}" class="form-control" />
+      <button type="submit" class="btn btn-secondary">Load Date</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <input type="hidden" name="session_date" value="{{ session_date }}" />
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enr in enrollments %}
+            {% set rec = existing_records.get(enr.student_id) %}
+            {% set current_status = rec.status if rec else 'Present' %}
+            <tr>
+              <td class="tabular"><strong>{{ enr.student.student_number }}</strong></td>
+              <td>{{ enr.student.user.full_name }}</td>
+              <td style="max-width:160px;">
+                <select name="status_{{ enr.student_id }}" class="form-control">
+                  <option value="Present" {{ 'selected' if current_status == 'Present' }}>Present</option>
+                  <option value="Late" {{ 'selected' if current_status == 'Late' }}>Late</option>
+                  <option value="Absent" {{ 'selected' if current_status == 'Absent' }}>Absent</option>
+                </select>
+              </td>
+              <td>
+                <input type="text" name="remarks_{{ enr.student_id }}" value="{{ rec.remarks if rec else '' }}" class="form-control" placeholder="Optional note..." />
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" style="text-align:center; padding:24px; color:var(--nu-text-muted);">No students enrolled.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if enrollments %}
+      <div class="card-body" style="display:flex; justify-content:flex-end; border-top:1px solid var(--nu-border);">
+        <button type="submit" class="btn btn-primary">Save Attendance ({{ session_date }})</button>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Attendance Record{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Attendance Record</h2>
+    <p>Overall attendance rate: <strong class="tabular">{{ student.attendance_rate() }}%</strong> across all recorded sessions.</p>
+  </div>
+</div>
+
+{% for item in summaries %}
+  <div class="card">
+    <div class="card-header">
+      <h3>{{ item.course.code }} — {{ item.course.title }}</h3>
+      <span class="badge {{ 'badge-success' if item.percentage >= 85 else ('badge-warning' if item.percentage >= 75 else 'badge-danger') }}">
+        {{ item.percentage }}% ({{ item.present + item.late }}/{{ item.total }} attended)
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Session Date</th>
+            <th>Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in item.records %}
+            <tr>
+              <td class="tabular">{{ r.session_date.strftime("%b %d, %Y") }}</td>
+              <td>
+                {% if r.status == 'Present' %}
+                  <span class="badge badge-success">Present</span>
+                {% elif r.status == 'Late' %}
+                  <span class="badge badge-warning">Late</span>
+                {% else %}
+                  <span class="badge badge-danger">Absent</span>
+                {% endif %}
+              </td>
+              <td style="color:var(--nu-text-muted);">{{ r.remarks or "—" }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" style="color:var(--nu-text-muted); text-align:center; padding:18px;">No attendance sessions recorded yet for this course.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card"><div class="card-body">No enrolled courses found.</div></div>
+{% endfor %}
+{% endblock %}

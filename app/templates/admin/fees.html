@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Tuition &amp; Ledger{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Tuition &amp; Fee Ledger</h2>
+    <p>Issue student fee invoices and record cashier-desk or scholarship payments.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3>All Student Invoices</h3></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Cashier</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+            <tr>
+              <td class="tabular"><strong>{{ inv.invoice_number }}</strong></td>
+              <td>{{ inv.student.user.full_name }}<br /><span style="font-size:12px; color:var(--nu-text-muted);">{{ inv.student.student_number }}</span></td>
+              <td>{{ inv.category }}</td>
+              <td class="tabular">${{ "{:,.2f}".format(inv.amount) }}</td>
+              <td class="tabular"><strong>${{ "{:,.2f}".format(inv.balance_due) }}</strong></td>
+              <td>
+                <span class="badge {{ 'badge-success' if inv.status == 'Paid' else ('badge-warning' if inv.status == 'Partial' else 'badge-danger') }}">{{ inv.status }}</span>
+              </td>
+              <td>
+                {% if inv.balance_due > 0 %}
+                  <form method="POST" style="display:flex; gap:4px; align-items:center;">
+                    <input type="hidden" name="action" value="record_payment" />
+                    <input type="hidden" name="invoice_id" value="{{ inv.id }}" />
+                    <input type="number" step="0.01" min="1" max="{{ inv.balance_due }}" name="amount" value="{{ '%.2f'|format(inv.balance_due) }}" class="form-control tabular" style="width:90px; padding:4px 6px; font-size:12px;" />
+                    <button type="submit" class="btn btn-primary btn-sm">Pay</button>
+                  </form>
+                {% else %}
+                  <span style="color:var(--nu-text-muted); font-size:12px;">Settled</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Issue New Invoice</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <input type="hidden" name="action" value="create_invoice" />
+        <div class="form-group">
+          <label>Student</label>
+          <select name="student_id" class="form-control" required>
+            {% for s in students %}
+              <option value="{{ s.id }}">{{ s.student_number }} — {{ s.user.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fee Category</label>
+          <select name="category" class="form-control">
+            <option value="Tuition Fee">Tuition Fee</option>
+            <option value="Lab & Technology Fee">Lab &amp; Technology Fee</option>
+            <option value="Hostel & Housing">Hostel &amp; Housing</option>
+            <option value="Examination Fee">Examination Fee</option>
+            <option value="Library Fee">Library Fee</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" name="description" class="form-control" placeholder="Fall 2026 Tuition Assessment" required />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Amount (USD)</label>
+            <input type="number" step="0.01" min="1" name="amount" class="form-control tabular" required />
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="due_date" class="form-control" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Issue Invoice</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

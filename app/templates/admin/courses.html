@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Course Catalog{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Course Catalog Management</h2>
+    <p>Create courses, assign instructors, and open or close semester registration.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code &amp; Title</th>
+            <th>Instructor</th>
+            <th>Cr</th>
+            <th>Seats</th>
+            <th>Status</th>
+            <th>Toggle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in courses %}
+            <tr>
+              <td>
+                <strong>{{ c.code }}</strong> — {{ c.title }}<br />
+                <span style="font-size:12px; color:var(--nu-text-muted);">{{ c.schedule }} &bull; {{ c.room }}</span>
+              </td>
+              <td>{{ c.instructor.user.full_name if c.instructor else "Unassigned" }}</td>
+              <td class="tabular">{{ c.credits }}</td>
+              <td class="tabular">{{ c.enrolled_count }} / {{ c.capacity }}</td>
+              <td>
+                <span class="badge {{ 'badge-success' if c.is_open else 'badge-neutral' }}">{{ 'Open' if c.is_open else 'Closed' }}</span>
+              </td>
+              <td>
+                <form method="POST">
+                  <input type="hidden" name="action" value="toggle" />
+                  <input type="hidden" name="course_id" value="{{ c.id }}" />
+                  <button type="submit" class="btn btn-secondary btn-sm">{{ 'Close' if c.is_open else 'Open' }}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Add New Course</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <input type="hidden" name="action" value="create" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Course Code</label>
+            <input type="text" name="code" class="form-control" placeholder="CS-450" required />
+          </div>
+          <div class="form-group">
+            <label>Credits</label>
+            <input type="number" name="credits" min="1" max="6" value="3" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Course Title</label>
+          <input type="text" name="title" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <select name="department_id" class="form-control" required>
+            {% for d in departments %}
+              <option value="{{ d.id }}">{{ d.code }} — {{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Instructor</label>
+          <select name="instructor_id" class="form-control">
+            <option value="">Unassigned</option>
+            {% for inst in instructors %}
+              <option value="{{ inst.id }}">{{ inst.user.full_name }} ({{ inst.department.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Schedule</label>
+            <input type="text" name="schedule" class="form-control" value="Tue/Thu 14:00 - 15:30" />
+          </div>
+          <div class="form-group">
+            <label>Room</label>
+            <input type="text" name="room" class="form-control" value="Turing 202" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Seat Capacity</label>
+          <input type="number" name="capacity" min="5" max="300" value="40" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea name="description" rows="2" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Course</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
