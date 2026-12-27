@@ -48,3 +48,9 @@ python -m venv venv
 pip install -r requirements.txt
 python run.py
 ```
+## Development Workflow
+
+This project uses Git for version control.
+
+New features are developed in separate branches
+and merged into the main branch after review.git status
