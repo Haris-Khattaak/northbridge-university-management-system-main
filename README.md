@@ -50,7 +50,6 @@ python run.py
 ```
 ## Development Workflow
 
-This project uses GitHub to manage source code and collaboration.
-
+This project uses Git and GitHub for version control and collaboration.
 New features are developed in separate branches
-and merged into the main branch after review.git status
+and merged into the main branch after review.
