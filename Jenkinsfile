@@ -18,6 +18,16 @@ pipeline {
                 '''
             }
         }
+
+        stage('Test Docker') {
+            steps {
+                sh '''
+                    docker --version
+                    docker ps
+                    echo "Docker is working inside Jenkins."
+                '''
+            }
+        }
     }
 
     post {
