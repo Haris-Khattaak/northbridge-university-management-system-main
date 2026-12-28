@@ -53,3 +53,5 @@ python run.py
 This project uses Git and GitHub for version control and collaboration.
 New features are developed in separate branches
 and merged into the main branch after review.
+
+Automatic Jenkins build test
