@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = 'northbridgee/northbridge-university-management-system'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -14,6 +18,7 @@ pipeline {
                 sh '''
                     test -f run.py
                     test -f requirements.txt
+                    test -f Dockerfile
                     echo "Project files verified successfully."
                 '''
             }
@@ -28,14 +33,38 @@ pipeline {
                 '''
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build -t ${DOCKER_IMAGE}:latest .
+                '''
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push ${DOCKER_IMAGE}:latest
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Northbridge pipeline completed successfully.'
+            echo 'Northbridge image built and pushed successfully.'
         }
         failure {
-            echo 'Northbridge pipeline failed. Check the console output.'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }

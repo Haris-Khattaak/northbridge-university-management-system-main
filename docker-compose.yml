@@ -18,9 +18,7 @@ services:
       - ums_network
 
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: northbridgee/northbridge-university-management-system:latest
     container_name: northbridge-ums-web
     restart: unless-stopped
     ports:
